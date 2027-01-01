@@ -125,6 +125,11 @@ class GameplayScene(Scene):
             self.leave_timer = FADE_TIME
 
     def _leave_level(self) -> None:
+        if self.world.outcome == "game_over":
+            from measure_killer.scenes.game_over import GameOverScene
+
+            self.app.scenes.push(GameOverScene(self.app, self.level_index))
+            return
         if self.world.outcome == "level_complete" and self.level_index + 1 < level_count():
             self._start_level(self.level_index + 1, None)
             return
@@ -142,7 +147,7 @@ class GameplayScene(Scene):
         world = self.world
         world.draw(surface)
         if world.conversation is None:
-            self.hud.draw(surface, world.player, world.deleted)
+            self.hud.draw(surface, world.player, world.deleted, self.world.lives)
         if self.banner_timer > 0:
             self._draw_banner(surface)
         if not world.player.alive:

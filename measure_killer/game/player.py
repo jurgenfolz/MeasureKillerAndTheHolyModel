@@ -190,7 +190,15 @@ class Player:
         if body.on_ground and not was_on_ground and fall_speed > 350:
             self.land_timer = LAND_TIME
             world.audio.play("land")
+            self._land_dust(world, fall_speed)
         self.land_timer -= dt
+
+    def _land_dust(self, world, fall_speed: float) -> None:
+        """A hard landing kicks up dust in the colors of the ground."""
+        rect = self.body.rect
+        ground = world.tilemap.get(int(rect.centerx // TILE), int((rect.bottom + 2) // TILE))
+        colors = ground.debris if ground else ((150, 140, 130),)
+        world.effects.dust(rect.centerx, rect.bottom, colors, count=int(6 + fall_speed / 50))
 
     def _aim(self, inp: PlayerInput) -> None:
         # Turn around by the middle of the hero, not by the hands.

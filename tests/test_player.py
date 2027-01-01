@@ -9,8 +9,8 @@ from measure_killer.game.world import World
 
 
 def make_world(rows: list[str], assets, audio) -> World:
-    """Build a small world from text rows. "P1" is the hero, "M1" a measure, the other codes are the same as in a level file."""
-    kinds = {"P1": "player", "M1": "measure"}
+    """Build a small world from text rows. "P1" is the hero, "M1" a measure, "U1" a used measure, the rest is as in a level file."""
+    kinds = {"P1": "player", "M1": "measure", "U1": "used_measure"}
     spawns = [
         Spawn(0, kinds[code], x, y) for y, row in enumerate(rows) for x, code in enumerate(split_row(row)) if code in kinds
     ]
@@ -64,3 +64,15 @@ def test_the_sword_cuts_a_block_in_two_swings(assets, audio):
             assert world.tilemap.damage_ratio(3, 1) == 0.5
     assert world.tilemap.get(3, 1) is None
 
+
+
+def test_a_hard_landing_kicks_up_dust(assets, audio):
+    world = make_world(["    P1  ", "        ", "        ", "        ", "D1D1D1D1"], assets, audio)
+    world.effects.particles.clear()
+    for _ in range(120):
+        world.update(DT, PlayerInput(aim=world.player.center + (300, 0)))
+        if world.player.land_timer > 0:
+            break
+    else:
+        raise AssertionError("the hero never landed hard")
+    assert world.effects.particles

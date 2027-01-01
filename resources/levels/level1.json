@@ -41,7 +41,6 @@
         "speaker": "player",
         "text": "Understood, Master! I will restore order to the Holy Model!"
       }
-
     ]
   },
   "triggers": [
@@ -51,30 +50,5 @@
       "say": "A dirt wall! My sword can dig through it. I'll aim high and low to make a tunnel."
     }
   ],
-  "map": [
-    "",
-    "",
-    "",
-    "",
-    "                                                                                    L1L1L1L1L1L1L1",
-    "                                                                                  L1L1L1L1L1L1L1L1L1",
-    "                                                                                  L1L1L1L1L1L1L1L1L1",
-    "                                                                                    L1L1L1L1L1L1L1",
-    "                                                                                                                                                                                                                                              L1L1L1L1L1",
-    "                                                                                                                                                                                                                                            L1L1L1L1L1L1L1",
-    "                                                                                                                                                                                                                                            L1L1L1L1L1L1L1",
-    "                                  D1D1D1                                                  W1                                    W1W1W1                          M1                                                                          L1L1L1L1L1L1L1",
-    "                                  D1D1D1                                                  W1                                    W1W1W1                  D1D1D1D1D1D1D1D1D1D1D1D1D1D1                                                        L1L1L1L1L1L1L1",
-    "                                  D1D1D1                                                  W1                                    W1W1W1                  D1D1D1D1D1D1D1D1D1D1D1D1D1D1                                                          L1L1L1L1L1",
-    "                                  D1D1D1                                              D1D1D1D1D1D1                              W1W1W1                                          D1D1                                                              W1",
-    "                                  D1D1D1                                              D1D1D1D1D1D1              B1B1B1B1B1      W1W1W1                                          D1D1                  C1C1C1C1                                    W1",
-    "                                  D1D1D1        X1                            D1D1D1D1D1D1D1D1D1D1D1D1                          W1W1W1                                          D1D1              D1D1C1C1C1C1                                    W1",
-    "        P1        N1              D1D1D1        X1X1            M1      M1    D1D1D1D1D1D1D1D1D1D1D1D1  M1k1                    W1W1W1        M1                    M1    h1    D1D1    M1        D1D1C1C1C1C1    k1        M1      M1            W1            E1",
-    "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
-    "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
-    "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
-    "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
-    "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
-    "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1"
-  ]
+  "map": "maps/level1.txt"
 }

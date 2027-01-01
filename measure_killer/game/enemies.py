@@ -1,4 +1,4 @@
-"""The villains: unused measures.
+"""The villains, the unused measures, and the harmless used measures that only walk around.
 
 An enemy only attacks while it can see the hero.
 It sees him when he is close enough, in front of it, and no block stands in between (see World.can_see_player).
@@ -19,13 +19,13 @@ from measure_killer.game.projectiles import ThrownKey
 SIGHT_CHECK_INTERVAL = 0.1
 MEMORY_TIME = 2.5
 TAUNT_CHANCE = 0.45
-FEET_MARGIN = 2  # the sprite's feet end this many pixel rows above the bottom of the frame
 
 
 class Enemy:
     # The sprites are horizontal strips of square frames facing east, like the hero's: a path and a frame rate.
     # The walk loops, every other pose plays once.
     SPRITES: dict[str, tuple[str, float]] = {}
+    FEET_MARGIN = 2  # the sprite's feet end this many pixel rows above the bottom of the frame
     SIZE = (32, 32)  # width and height of the body
     EYE_Y = 8  # height of the eyes, measured from the top of the body
     MAX_HP = 30.0
@@ -33,6 +33,7 @@ class Enemy:
     CONTACT_DAMAGE = 10.0
     DEBRIS: tuple[tuple[int, int, int], ...] = ((120, 120, 120),)
     TAUNTS: tuple[str, ...] = ()
+    GUARDED = False  # killing a guarded creature brings Gregor, the lord of the realm, see gregor.py
 
     def __init__(self, spawn_id: int | None, x: float, y: float, assets: Assets):
         """Place the enemy with its feet centered on (x, y)."""
@@ -152,7 +153,7 @@ class Enemy:
             frame.fill((255, 255, 255), special_flags=pygame.BLEND_RGB_MAX)
         width, height = frame.get_size()
         rect = self.body.rect
-        surface.blit(frame, camera.to_screen(rect.centerx - width / 2, rect.bottom - (height - FEET_MARGIN)))
+        surface.blit(frame, camera.to_screen(rect.centerx - width / 2, rect.bottom - (height - self.FEET_MARGIN)))
         top = camera.to_screen(rect.centerx, rect.top)
         if self.hp < self.MAX_HP:
             bar = pygame.Rect(0, 0, 30, 5)
@@ -178,8 +179,8 @@ class UnusedMeasure(Enemy):
     CONTACT_DAMAGE = 18.0
     WALK_SPEED = 45.0
     CHARGE_SPEED = 150.0
-    THROW_CHANCE = 0.2  # one chance in five turns into a throw
-    THROW_CHECK = 1.0  # seconds between two chances
+    THROW_CHANCE = 0.35  # about one chance in three turns into a throw
+    THROW_CHECK = 0.7  # seconds between two chances
     THROW_RANGE = 150.0  # it only throws when the hero is at least this far away
     THROW_MOMENT = 0.65  # how far into the throw the key leaves its hand, on the fling frame
     HAND = (12, 18)  # where the key leaves, in pixels in front of the body's middle and below its top
@@ -265,8 +266,43 @@ class UnusedMeasure(Enemy):
         return world.tilemap.get(int(x // TILE), int((rect.bottom + 4) // TILE)) is None
 
 
+class UsedMeasure(Enemy):
+    """A calculator that is actually used somewhere. It just walks around and never attacks.
+
+    Killing one is a crime in this realm, and Gregor comes to punish it.
+    """
+
+    SPRITES = {"walk": ("npcs/measure/used_measure_walk.png", 8.0)}
+    FEET_MARGIN = 5
+    SIZE = (32, 53)
+    EYE_Y = 14
+    MAX_HP = 40.0
+    CONTACT_DAMAGE = 0.0
+    WALK_SPEED = 35.0
+    DEBRIS = ((190, 190, 200), (120, 120, 140), (60, 60, 80), (90, 200, 90))
+    GUARDED = True
+
+    def _look(self, world) -> None:
+        """It never watches the hero. It has work to do."""
+
+    def think(self, world, dt: float) -> None:
+        body = self.body
+        if body.on_ground and self._ledge_ahead(world):
+            self.facing *= -1
+        body.vel.x = approach(body.vel.x, self.facing * self.WALK_SPEED, 900 * dt)
+        body.move(world.tilemap, dt)
+        if body.hit_wall:
+            self.facing = -body.hit_wall
+
+    def _ledge_ahead(self, world) -> bool:
+        rect = self.body.rect
+        x = rect.centerx + self.facing * (rect.width / 2 + 4)
+        return world.tilemap.get(int(x // TILE), int((rect.bottom + 4) // TILE)) is None
+
+
 ENEMY_TYPES: dict[str, type[Enemy]] = {
     "measure": UnusedMeasure,
+    "used_measure": UsedMeasure,
 }
 
 

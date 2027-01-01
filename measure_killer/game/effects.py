@@ -1,4 +1,4 @@
-"""Visual effects: flying debris, blood, guts, sparks, embers, explosions, flying bodies and floating text.
+"""Visual effects: flying debris, blood, guts, sparks, embers, mist, explosions, flying bodies and floating text.
 
 Effects never change the game rules.
 They only make hits and explosions feel strong.
@@ -21,6 +21,7 @@ MAX_PARTICLES = 1200
 WHITE_HOT = (255, 255, 230)
 BLOOD = ((120, 8, 20), (170, 15, 25), (210, 30, 40), (90, 5, 15))
 GUTS = ((150, 20, 40), (110, 10, 30), (200, 60, 90), (175, 95, 125))
+MIST = ((220, 220, 230), (190, 190, 200), (150, 150, 165), (120, 120, 135))
 BODY_GRAVITY = 1300.0
 Color = tuple[int, int, int]
 
@@ -100,6 +101,27 @@ class Effects:
                 x + random.uniform(-6, 6), y + random.uniform(-10, 10),
                 math.cos(angle) * power, math.sin(angle) * power - speed * 0.4,
                 life=random.uniform(1.2, 3.5), color=random.choice(BLOOD), size=random.choice((2, 3, 3, 4, 5)),
+            ))
+
+    def dust(self, x: float, y: float, colors: tuple[Color, ...], count: int = 10) -> None:
+        """Dust puffs out sideways from a hard landing and settles fast."""
+        for _ in range(count):
+            side = random.choice((-1, 1))
+            self._add(Particle(
+                x + side * random.uniform(4, 14), y - random.uniform(0, 3),
+                side * random.uniform(40, 170), -random.uniform(20, 110),
+                life=random.uniform(0.25, 0.5), color=random.choice(colors), size=random.choice((2, 2, 3)),
+                gravity=300, bounces=False,
+            ))
+
+    def mist(self, x: float, y: float, height: float, count: int = 60) -> None:
+        """A cloud of dust that covers a body standing with its feet on (x, y). It drifts up and thins out."""
+        for _ in range(count):
+            self._add(Particle(
+                x + random.uniform(-26, 26), y - random.uniform(0, height),
+                random.uniform(-40, 40), -random.uniform(10, 50),
+                life=random.uniform(0.6, 1.3), color=random.choice(MIST), size=random.choice((3, 4, 5, 6)),
+                gravity=0, bounces=False,
             ))
 
     def guts(self, x: float, y: float, count: int = 14, speed: float = 320) -> None:

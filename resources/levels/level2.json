@@ -1,0 +1,8 @@
+{
+  "name": "Level2",
+  "theme": "sky",
+  "music": "level",
+  "dialogs": {},
+  "triggers": [],
+  "map": "maps/level2.txt"
+}

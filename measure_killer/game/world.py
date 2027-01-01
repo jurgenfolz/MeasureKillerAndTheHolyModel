@@ -18,6 +18,7 @@ from measure_killer.game.camera import Camera
 from measure_killer.game.dialog import Barks, Conversation
 from measure_killer.game.effects import Effects
 from measure_killer.game.enemies import ENEMY_TYPES, Enemy
+from measure_killer.game.gregor import APPEAR_DISTANCE, Gregor
 from measure_killer.game.level import LevelData
 from measure_killer.game.materials import Material
 from measure_killer.game.player import Player, PlayerInput
@@ -25,6 +26,7 @@ from measure_killer.game.props import Checkpoint, Pedro, HolyModel, Prop, make_p
 from measure_killer.game.tile_renderer import TileRenderer
 from measure_killer.game.tilemap import TileMap
 
+START_LIVES = 3
 RESPAWN_DELAY = 2.2
 ENEMY_HEALTH_DROP = 0.2
 AIM_LOOKAHEAD = 0.25  # the camera leans this share of the way toward the mouse
@@ -52,7 +54,9 @@ class World:
         self.fired_triggers: set[str] = set()
         self.removed_spawns: set[int] = set()
         self.deleted = 0
-        self.outcome: str | None = None  # becomes "level_complete" or "victory"
+        self.lives = START_LIVES
+        self.gregor: Gregor | None = None  # the lord of the realm, while he punishes the hero
+        self.outcome: str | None = None  # becomes "level_complete", "victory" or "game_over"
         self.autosave_requested = False
         self.respawn_timer = 0.0
         self._hinted: set[str] = set()
@@ -70,6 +74,9 @@ class World:
         if self.conversation is not None:
             self._update_conversation(dt)
             return
+        if self.gregor is not None:
+            self._update_punishment(dt)
+            return
         self.player.update(self, inp, dt)
         for enemy in self.enemies:
             enemy.update(self, dt)
@@ -81,11 +88,28 @@ class World:
         self.effects.update(dt, self.tilemap)
         self.barks.update(dt)
         self._check_triggers()
-        if not self.player.alive:
-            self.respawn_timer -= dt
-            if self.respawn_timer <= 0:
-                self.player.respawn(*self.checkpoint)
+        self._update_death(dt)
         self.camera.follow(self._camera_target(inp), dt)
+
+    def _update_punishment(self, dt: float) -> None:
+        """Gregor is here. The hero is frozen, the enemies wait, and only Gregor, the hero and the effects move."""
+        self.player.update(self, PlayerInput(aim=self.player.center + (self.player.facing * 100, 0)), dt)
+        self.gregor.update(self, dt)
+        self.effects.update(dt, self.tilemap)
+        self.barks.update(dt)
+        self._update_death(dt)
+        self.camera.follow(self.player.center, dt)
+        if self.gregor.done:
+            self.gregor = None
+
+    def _update_death(self, dt: float) -> None:
+        if self.player.alive:
+            return
+        self.respawn_timer -= dt
+        if self.respawn_timer <= 0 and self.lives > 0:
+            self.player.respawn(*self.checkpoint)
+        elif self.respawn_timer <= 0:
+            self.outcome = "game_over"
 
     def _update_conversation(self, dt: float) -> None:
         # The hero stands still while people talk, but he still breathes and stays on the ground.
@@ -178,19 +202,38 @@ class World:
                 then()
 
     def on_enemy_killed(self, enemy: Enemy, direction: pygame.Vector2, source: str) -> None:
-        """An enemy died. Killed by the sword, its body flies off in the direction of the blow."""
-        self.deleted += 1
+        """An enemy died. Killed by the sword, its body flies off in the direction of the blow.
+
+        A used measure was not an enemy at all, and killing it brings Gregor.
+        """
         x, y = enemy.body.rect.center
         self.effects.blood(x, y, count=110, speed=400)
         self.effects.guts(x, y)
         self.effects.debris(x, y, enemy.DEBRIS, count=22, speed=300)
         if source == "sword":
             self.effects.flying_body(enemy.image, x, y, direction * 540 + (0, -380))
-        self.effects.float_text(x, enemy.body.rect.top - 12, "DELETED!", DANGER_RED)
         self.audio.play("enemy_die")
         self.camera.shake(3)
+        if enemy.GUARDED:
+            self.effects.float_text(x, enemy.body.rect.top - 12, "THAT ONE WAS USED!", DANGER_RED)
+            self.summon_gregor()
+            return
+        self.deleted += 1
+        self.effects.float_text(x, enemy.body.rect.top - 12, "DELETED!", DANGER_RED)
         if random.random() < ENEMY_HEALTH_DROP:
             self.drop_pickup("health", x, y)
+
+    def summon_gregor(self) -> None:
+        """Gregor steps out of a mist of dust beside the hero, on the side with more room."""
+        if self.gregor is not None:
+            return
+        rect = self.player.body.rect
+        side = 1 if rect.centerx + APPEAR_DISTANCE < self.tilemap.pixel_width - 48 else -1
+        x = rect.centerx + side * APPEAR_DISTANCE
+        self.gregor = Gregor(x, rect.bottom, -side, self.assets)
+        self.effects.mist(x, rect.bottom, self.gregor.height)
+        self.audio.play("enemy_alert")
+        self.barks.clear()
 
     def on_sword_deflected(self, material: Material) -> None:
         """The first time the sword is too weak for a material, the hero says so."""
@@ -200,6 +243,8 @@ class World:
         self.say(self.player, f"This {material.name} is too hard for my sword. A fireball should do it!", 3.5)
 
     def on_player_died(self) -> None:
+        """The hero lost a life. With lives left he comes back at the checkpoint, otherwise the game is over."""
+        self.lives -= 1
         self.respawn_timer = RESPAWN_DELAY
         self.barks.clear()
 
@@ -233,6 +278,8 @@ class World:
             if view.colliderect(enemy.body.rect):
                 enemy.draw(surface, camera)
         self.player.draw(surface, camera)
+        if self.gregor is not None:
+            self.gregor.draw(surface, camera)
         for projectile in self.projectiles:
             projectile.draw(surface, camera)
         self.effects.draw(surface, camera)
@@ -270,6 +317,7 @@ class World:
             "active_checkpoints": [p.spawn_id for p in self.props if isinstance(p, Checkpoint) and p.active],
             "fired_triggers": sorted(self.fired_triggers),
             "deleted": self.deleted,
+            "lives": self.lives,
         }
 
     def restore(self, data: dict) -> None:
@@ -286,5 +334,6 @@ class World:
         self.checkpoint = (float(data["checkpoint"][0]), float(data["checkpoint"][1]))
         self.fired_triggers = set(data["fired_triggers"])
         self.deleted = int(data["deleted"])
+        self.lives = int(data.get("lives", START_LIVES))
         self.player.load(data["player"])
         self.camera.snap_to(self.player.center)

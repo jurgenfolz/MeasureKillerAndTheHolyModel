@@ -1,4 +1,4 @@
-"""The heads-up display: health, fireball energy and the count of deleted enemies."""
+"""The heads-up display: health, fireball energy, lives and the count of deleted enemies."""
 
 import pygame
 
@@ -14,11 +14,19 @@ ENERGY_COLOR = (255, 150, 40)
 class Hud:
     def __init__(self, assets: Assets):
         self.small = assets.font(8)
+        self.heart = _heart(DANGER_RED)
 
-    def draw(self, surface: pygame.Surface, player: Player, deleted: int) -> None:
+    def draw(self, surface: pygame.Surface, player: Player, deleted: int, lives: int) -> None:
         self._draw_health(surface, player)
         self._draw_energy(surface, player)
-        draw_text(surface, self.small, f"UNUSED OBJECTS DELETED: {deleted}", (16, 72), SOFT_WHITE)
+        self._draw_lives(surface, lives)
+        draw_text(surface, self.small, f"UNUSED OBJECTS DELETED: {deleted}", (16, 100), SOFT_WHITE)
+
+    def _draw_lives(self, surface: pygame.Surface, lives: int) -> None:
+        """One heart per life left."""
+        draw_text(surface, self.small, "LIVES", (16, 74), HERO_GREEN)
+        for i in range(lives):
+            surface.blit(self.heart, (16 + i * (self.heart.get_width() + 4), 84))
 
     def _draw_energy(self, surface: pygame.Surface, player: Player) -> None:
         """One flame pip per fireball charge. An empty pip refills as the charge comes back."""
@@ -41,3 +49,31 @@ class Hud:
         surface.fill((60, 40, 50), bar)
         surface.fill(color, (bar.x, bar.y, round(bar.width * share), bar.height))
         surface.fill((255, 255, 255), (bar.x, bar.y, round(bar.width * share), 2))
+
+
+HEART_SHAPE = (
+    ".XX..XX.",
+    "XXXXXXXX",
+    "XXXXXXXX",
+    ".XXXXXX.",
+    "..XXXX..",
+    "...XX...",
+)
+HEART_SCALE = 2
+
+
+def _heart(color: tuple[int, int, int]) -> pygame.Surface:
+    """A small pixel heart with a dark outline."""
+    rows, cols = len(HEART_SHAPE), len(HEART_SHAPE[0])
+    heart = pygame.Surface(((cols + 2) * HEART_SCALE, (rows + 2) * HEART_SCALE), pygame.SRCALPHA)
+    for dx, dy in ((0, 0), (1, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2)):
+        _stamp(heart, INK, dx, dy)
+    _stamp(heart, color, 1, 1)
+    return heart
+
+
+def _stamp(surface: pygame.Surface, color: tuple[int, int, int], offset_x: int, offset_y: int) -> None:
+    for y, row in enumerate(HEART_SHAPE):
+        for x, mark in enumerate(row):
+            if mark == "X":
+                surface.fill(color, ((x + offset_x) * HEART_SCALE, (y + offset_y) * HEART_SCALE, HEART_SCALE, HEART_SCALE))

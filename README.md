@@ -69,10 +69,14 @@ It catches the crashes that only happen during play, which are the only kind tha
   An unused measure charges you, and now and then, when you are a bit away, it tears a key off its own chest and throws it at you.
   A thrown key hurts, and it chips the block it hits: three keys break a block, whatever it is made of. Yes, even crystal. Do not ask.
 - A killed measure sprays blood and guts over a wide area, and a sword kill sends what is left of it flying.
+- Used measures walk around too. They are harmless, they are needed somewhere, and they look a lot like the other ones.
+  Kill one and Gregor, the lord of the realm, steps out of a mist of dust. You freeze. He walks over, slowly, and burns you with a fireball.
+  That is one life gone and no argument accepted. Then he vanishes the way he came. Look before you swing.
   It says "DELETED!" on the way out. Closure matters.
 - Main menu with Continue, New Game, Load Game, Settings and Quit. Quit is for cowards, but it works.
 - Settings for resolution, fullscreen, music volume and sound volume.
-- Saving: one autosave slot (at every level start and checkpoint) and three manual slots.
+- Three lives, shown as hearts. Die, and you are back at the last checkpoint one heart poorer. Die three times and it is game over, with the option to start the level over.
+- Saving: one autosave slot (at every level start and checkpoint) and three manual slots. Lives are saved too, no cheating.
 
 ## Saves and settings
 
@@ -91,8 +95,9 @@ Unlike a Power BI report, it tells you what went wrong.
 
 ## Edit a level
 
-Levels are JSON files in `resources/levels/`.
-The `map` is a list of text rows, and every two characters are one 32 px tile.
+Levels are JSON files in `resources/levels/`, and their maps are text files in `resources/levels/maps/`.
+A level file names its map, like `"map": "maps/level1.txt"`, next to its name, music, conversations and triggers.
+The map file has one row per line, and every two characters are one 32 px tile.
 A tile code is a letter and a digit: the letter says what the tile is, the digit which variant.
 So `D1` is the first kind of dirt, and a second kind of dirt can be `D2` later.
 Two spaces are air (two dots work too).
@@ -104,6 +109,7 @@ A row that is one character off ruins the whole level, and the game will not fee
 | `D1` | Dirt (grass grows on top) | `P1` | Hero start (exactly one) |
 | `L1` | Leaves | `N1` | Pedro, the Power BI developer |
 | `W1` | Wood | `M1` | Unused measure (walks, charges, throws keys) |
+| | | `U1` | Used measure (walks, harmless, do not kill it) |
 | `X1` | Crate | `h1` | Coffee (health) |
 | `R1` | Dark rock | `k1` | Checkpoint |
 | `C1` | Purple crystal | `E1` / `H1` | Exit / Holy Model |
@@ -135,6 +141,9 @@ Keep the frame sizes, or change them where the sheet is loaded:
 | `characters/pedro.png` | 48x64 | 4 |
 | `enemies/measure/walk.png` | 64x64 | any number: the unused measure walking, it loops |
 | `enemies/measure/throw.png` | 64x64 | any number: the measure throwing a key, it plays once per throw |
+| `npcs/measure/used_measure_walk.png` | 64x64 | any number: the used measure walking, it loops. Its feet end five rows above the bottom |
+| `characters/gregor/gregor_reference_walking.png` | 96x96 | any number: Gregor walking, it loops |
+| `characters/gregor/gregor_fireball_castingt.png` | 96x96 | any number: Gregor casting, it plays once and the fireball leaves at its end |
 | `effects/thrown_key.png` | 16x16 | any number: the thrown key, it loops |
 | `items/holy_model.png` | 96x96 | 6 |
 | `items/checkpoint.png` | 32x64 | 2 (off, on) |
@@ -157,14 +166,15 @@ measure_killer/
   settings.py, saves.py    settings file and save slots
   storage.py               where files live, safe JSON writing
   assets.py, audio.py      loading images, fonts, sounds and music
-  scenes/                  title, gameplay, pause, settings, save/load slots, ending
+  scenes/                  title, gameplay, pause, game over, settings, save/load slots, ending
   ui/                      menus, speech balloons, HUD, text
   game/
     world.py               one running level: ties everything together
     tilemap.py             terrain grid, block damage, line of sight
     materials.py           block types and their toughness
     physics.py             boxes that move and collide with terrain
-    player.py, enemies.py  the hero and the villains
+    player.py, enemies.py  the hero, the villains and the used measures
+    gregor.py              the lord of the realm and his punishment
     projectiles.py         fireballs and thrown keys
     combat.py              what a sword cut, a fireball blast and a key chip do to blocks
     effects.py             blood, guts, debris, sparks, flying bodies
